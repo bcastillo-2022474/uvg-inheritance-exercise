@@ -6,141 +6,191 @@ Este diagrama muestra la jerarquía de clases implementada para el sistema de ba
 
 ## Diagrama UML
 
-```
-                           ┌─────────────────┐
-                           │   <<abstract>>  │
-                           │   Combatant     │
-                           ├─────────────────┤
-                           │ - name: String  │
-                           │ - maxHealth: int│
-                           │ - currentHealth:│
-                           │   int           │
-                           │ - attackPower:  │
-                           │   int           │
-                           │ - isAlive:      │
-                           │   boolean       │
-                           ├─────────────────┤
-                           │ + attack()      │
-                           │ + takeDamage()  │
-                           │ + heal()        │
-                           │ + getStartMsg() │
-                           │ + getDeathMsg() │
-                           │ + getVictoryMsg()│
-                           │ + takeTurn()    │
-                           │ + toString()    │
-                           │ + equals()      │
-                           └─────────────────┘
-                                    │
-                    ┌───────────────┴───────────────┐
-                    │                               │
-         ┌─────────────────┐               ┌─────────────────┐
-         │   <<abstract>>  │               │   <<abstract>>  │
-         │     Player      │               │     Enemy       │
-         ├─────────────────┤               ├─────────────────┤
-         │ - inventory:    │               │ - random:       │
-         │   List<Item>    │               │   Random        │
-         │ - strengthBoost │               ├─────────────────┤
-         │   Turns: int    │               │ + useSpecial    │
-         │ - baseAttack    │               │   Ability()     │
-         │   Power: int    │               │ + selectTarget()│
-         ├─────────────────┤               │ + takeTurn()    │
-         │ + useItem()     │               └─────────────────┘
-         │ + initInventory()│                       │
-         │ + takeTurn()    │               ┌───────┴───────┐
-         └─────────────────┘               │               │
-                  │                ┌─────────────┐ ┌─────────────┐
-         ┌────────┴────────┐        │   Goblin    │ │    Orc      │
-         │                 │        ├─────────────┤ ├─────────────┤
-┌─────────────┐   ┌─────────────┐   │ HP: 40      │ │ HP: 60      │
-│   Warrior   │   │  Explorer   │   │ ATK: 12     │ │ ATK: 18     │
-├─────────────┤   ├─────────────┤   ├─────────────┤ ├─────────────┤
-│ HP: 120     │   │ HP: 80      │   │ + useSpecial│ │ + useSpecial│
-│ ATK: 25     │   │ ATK: 18     │   │   Ability() │ │   Ability() │
-│ Items: 2    │   │ Items: 5    │   │   (Precisión│ │   (Ira)     │
-├─────────────┤   ├─────────────┤   │    Astuta)  │ │             │
-│ + initInv() │   │ + initInv() │   └─────────────┘ └─────────────┘
-└─────────────┘   └─────────────┘           │               │
-                                            │               │
-                                   ┌─────────────┐ ┌─────────────┐
-                                   │ GoblinBoss  │ │  OrcBoss    │
-                                   ├─────────────┤ ├─────────────┤
-                                   │ HP: 80      │ │ HP: 120     │
-                                   │ ATK: 20     │ │ ATK: 28     │
-                                   ├─────────────┤ ├─────────────┤
-                                   │ + useSpecial│ │ + useSpecial│
-                                   │   Ability() │ │   Ability() │
-                                   │   (Curación │ │   (Grito de │
-                                   │    +Veneno) │ │    Guerra)  │
-                                   └─────────────┘ └─────────────┘
+```mermaid
+classDiagram
+    %% Clase base abstracta
+    class Combatant {
+        <<abstract>>
+        - String name
+        - int maxHealth
+        - int currentHealth
+        - int attackPower
+        - boolean isAlive
+        + attack(Combatant target) String
+        + takeDamage(int damage) void
+        + heal(int amount) void
+        + getStartMessage()* String
+        + getDeathMessage()* String
+        + getVictoryMessage()* String
+        + takeTurn(Combatant[] targets)* String
+        + toString() String
+        + equals(Object obj) boolean
+    }
 
-┌─────────────────┐                ┌─────────────────┐
-│   <<abstract>>  │                │     Battle      │
-│      Item       │                ├─────────────────┤
-├─────────────────┤                │ - player: Player│
-│ - name: String  │                │ - enemies:      │
-│ - description:  │                │   List<Enemy>   │
-│   String        │                │ - actionLog:    │
-├─────────────────┤                │   List<String>  │
-│ + use()         │                │ - battleEnded:  │
-│ + getName()     │                │   boolean       │
-│ + getDesc()     │                │ - playerVictory:│
-│ + toString()    │                │   boolean       │
-└─────────────────┘                ├─────────────────┤
-         │                         │ + playerAttack()│
-   ┌─────┴─────┐                   │ + playerUseItem()│
-   │           │                   │ + playerPass()  │
-┌─────────┐ ┌─────────┐            │ + processEnemy  │
-│ Health  │ │Strength │            │   Turns()       │
-│ Potion  │ │ Boost   │            │ + checkBattleEnd│
-├─────────┤ ├─────────┤            │ + addToLog()    │
-│ +30 HP  │ │ +10 ATK │            └─────────────────┘
-│         │ │ 3 turnos│
-└─────────┘ └─────────┘
+    %% Jerarquía de jugadores
+    class Player {
+        <<abstract>>
+        - List~Item~ inventory
+        - int strengthBoostTurns
+        - int baseAttackPower
+        + useItem(int itemIndex, Combatant[] targets) String
+        + initializeInventory()* void
+        + setStrengthBoostTurns(int turns) void
+        + getInventory() List~Item~
+    }
 
-                     ┌─────────────────┐
-                     │   BattleView    │
-                     ├─────────────────┤
-                     │ - scanner:      │
-                     │   Scanner       │
-                     ├─────────────────┤
-                     │ + displayWelcome│
-                     │ + selectPlayer  │
-                     │   Class()       │
-                     │ + getPlayerName │
-                     │ + displayBattle │
-                     │   Start()       │
-                     │ + displayBattle │
-                     │   State()       │
-                     │ + getPlayerAct  │
-                     │   ion()         │
-                     │ + selectTarget()│
-                     │ + selectItem()  │
-                     │ + displayMsg()  │
-                     │ + displayBattle │
-                     │   End()         │
-                     │ + askPlayAgain()│
-                     │ + displayGoodbye│
-                     └─────────────────┘
-                              │
-                              │ uses
-                              ▼
-                     ┌─────────────────┐
-                     │ GameController  │
-                     ├─────────────────┤
-                     │ - view:         │
-                     │   BattleView    │
-                     │ - currentBattle:│
-                     │   Battle        │
-                     ├─────────────────┤
-                     │ + startGame()   │
-                     │ + playBattle()  │
-                     │ + createPlayer()│
-                     │ + processPlayer │
-                     │   Action()      │
-                     │ + handleAttack()│
-                     │ + handleUseItem │
-                     │   ()            │
-                     └─────────────────┘
+    class Warrior {
+        + Warrior(String name)
+        + initializeInventory() void
+        + getStartMessage() String
+        + getVictoryMessage() String
+    }
+
+    class Explorer {
+        + Explorer(String name)
+        + initializeInventory() void
+        + getStartMessage() String
+        + getVictoryMessage() String
+    }
+
+    %% Jerarquía de enemigos
+    class Enemy {
+        <<abstract>>
+        - Random random
+        + useSpecialAbility(Combatant[] targets)* String
+        + selectTarget(Combatant[] targets) Combatant
+        + takeTurn(Combatant[] targets) String
+    }
+
+    class Goblin {
+        + Goblin()
+        + useSpecialAbility(Combatant[] targets) String
+        + getStartMessage() String
+    }
+
+    class GoblinBoss {
+        + GoblinBoss()
+        + useSpecialAbility(Combatant[] targets) String
+        + getStartMessage() String
+    }
+
+    class Orc {
+        + Orc()
+        + useSpecialAbility(Combatant[] targets) String
+        + getStartMessage() String
+    }
+
+    class OrcBoss {
+        + OrcBoss()
+        + useSpecialAbility(Combatant[] targets) String
+        + getStartMessage() String
+    }
+
+    %% Sistema de ítems
+    class Item {
+        <<abstract>>
+        # String name
+        # String description
+        + use(Combatant user, Combatant[] targets)* String
+        + getName() String
+        + getDescription() String
+        + toString() String
+    }
+
+    class HealthPotion {
+        - int healAmount
+        + HealthPotion()
+        + use(Combatant user, Combatant[] targets) String
+    }
+
+    class StrengthBoost {
+        - int attackBoost
+        - int duration
+        + StrengthBoost()
+        + use(Combatant user, Combatant[] targets) String
+    }
+
+    %% Lógica de batalla
+    class Battle {
+        - Player player
+        - List~Enemy~ enemies
+        - List~String~ actionLog
+        - boolean battleEnded
+        - boolean playerVictory
+        - Random random
+        + Battle(Player player)
+        + playerAttack(int enemyIndex) String
+        + playerUseItem(int itemIndex) String
+        + playerPass() String
+        + processEnemyTurns() void
+        + addToLog(String action) void
+        + getPlayer() Player
+        + getEnemies() List~Enemy~
+        + getAliveEnemies() List~Enemy~
+        + getActionLog() List~String~
+        + isBattleEnded() boolean
+        + isPlayerVictory() boolean
+    }
+
+    %% Patrón MVC
+    class BattleView {
+        - Scanner scanner
+        + BattleView()
+        + displayWelcome() void
+        + selectPlayerClass() int
+        + getPlayerName() String
+        + displayBattleStart(Battle battle) void
+        + displayBattleState(Battle battle) void
+        + getPlayerAction() int
+        + selectTarget(List~Enemy~ aliveEnemies) int
+        + selectItem(List~Item~ inventory) int
+        + displayMessage(String message) void
+        + displayBattleEnd(Battle battle) void
+        + askPlayAgain() boolean
+        + displayGoodbye() void
+        + close() void
+    }
+
+    class GameController {
+        - BattleView view
+        - Battle currentBattle
+        + GameController()
+        + startGame() void
+        - playBattle() void
+        - createPlayer() Player
+        - processPlayerAction(int action) boolean
+        - handleAttack() boolean
+        - handleUseItem() boolean
+    }
+
+    %% Relaciones de herencia
+    Combatant <|-- Player
+    Combatant <|-- Enemy
+    Player <|-- Warrior
+    Player <|-- Explorer
+    Enemy <|-- Goblin
+    Enemy <|-- Orc
+    Goblin <|-- GoblinBoss
+    Orc <|-- OrcBoss
+    Item <|-- HealthPotion
+    Item <|-- StrengthBoost
+
+    %% Relaciones de composición/agregación
+    Player *-- Item : "contiene 2-5"
+    Battle *-- Player : "1"
+    Battle *-- Enemy : "1-3"
+    GameController o-- BattleView : "usa"
+    GameController o-- Battle : "gestiona"
+
+    %% Notas de implementación
+    note for Warrior "HP: 120, ATK: 25\n2 ítems"
+    note for Explorer "HP: 80, ATK: 18\n5 ítems"
+    note for Goblin "HP: 40, ATK: 12\nPrecisión astuta"
+    note for GoblinBoss "HP: 80, ATK: 20\nCuración + veneno"
+    note for Orc "HP: 60, ATK: 18\nIra devastadora"
+    note for OrcBoss "HP: 120, ATK: 28\nGrito de guerra"
+    note for HealthPotion "Restaura 30 HP"
+    note for StrengthBoost "+10 ATK por 3 turnos"
 ```
 
 ## Relaciones Principales
